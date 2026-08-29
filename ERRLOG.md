@@ -4,7 +4,7 @@
 
 ---
 
-## Day 3 · 加第一个路由 `/v1/agent/chat`（2026-08-22）
+## Day 1 · 加第一个路由 `/v1/agent/chat`
 
 ### 今日目标
 
@@ -32,15 +32,7 @@
 
 **教训**：改动后要逐文件确认内容真的保存了，不能只看文件是否存在。判断编译是否成功，看的是命令行输出有没有 `Linking` 和最终结果，而不是"有没有报错"。
 
-#### 坑 2：`CMake Warning: gzip not found`
-
-**现象**：编译时出现 `UI: LLAMA_UI_GZIP requested but gzip not found, embedding uncompressed` 警告。
-
-**判断**：这是 **Warning 不是 Error**，意思是没找到 gzip 工具，UI 资源改用不压缩方式打包。**完全无害**，不影响任何功能。
-
-**教训**：要学会区分 Warning（警告，可忽略）和 Error（错误，必须修）。新手容易看到红字就慌。
-
-#### 坑 3：`curl` 在 PowerShell 里不是 curl
+#### 坑 2：`curl` 在 PowerShell 里不是 curl
 
 **现象**：执行 `curl -X POST ... -H "..." -d "..."` 报错 `无法绑定参数 Headers`。
 
@@ -48,7 +40,7 @@
 
 **解决**：改用 `curl.exe`（带 `.exe` 后缀才是真正的 curl）。
 
-#### 坑 4：JSON 双引号被 PowerShell 吃掉
+#### 坑 3：JSON 双引号被 PowerShell 吃掉
 
 **现象**：`curl.exe -d '{"query":"你好"}'` 发出去后，服务器报 `parse error ... last read: '{q'`。
 
@@ -56,7 +48,7 @@
 
 **解决**：改用 PowerShell 原生的 `Invoke-RestMethod`，它天生懂 JSON，不会有引号问题。
 
-#### 坑 5：中文变 `??`
+#### 坑 4：中文变 `??`
 
 **现象**：返回结果里 `你好` 变成了 `??`。
 
@@ -70,15 +62,15 @@
 
 1. **跑通了完整的 C++ 开发闭环**：改代码 → 编译 → 启动 → 测试，这是后续所有开发的基础。
 2. **理解了"给 llama.cpp 加 API"的本质**：就是三步——写 handler 类、在 server.cpp 注册路由、在 CMakeLists.txt 注册文件。
-3. **学会了区分环境问题和代码问题**：今天 5 个坑里，4 个是 PowerShell/工具链的环境问题，真正需要改代码的只有"文件是空的"这一个。这个判断能力对开发很重要。
+3. **学会了区分环境问题和代码问题**：今天 4 个坑里，4 个是 PowerShell/工具链的环境问题，真正需要改代码的只有"文件是空的"这一个。这个判断能力对开发很重要。
 
 ### 明日计划
 
-Day 4：写 GBNF 语法文件，用 grammar 约束让模型输出受控 JSON（`tool_call` / `final_answer` 两种格式）。这是整个项目最有技术含量的一步。
+Day 2：写 GBNF 语法文件，用 grammar 约束让模型输出受控 JSON（`tool_call` / `final_answer` 两种格式）。
 
 ---
 
-## Day 4 · GBNF 语法约束模型输出（2026-08-23）
+## Day 2 · GBNF 语法约束模型输出
 
 ### 今日目标
 
@@ -131,11 +123,11 @@ Day 4：写 GBNF 语法文件，用 grammar 约束让模型输出受控 JSON（`
 
 ### 明日计划
 
-Day 5：把 grammar 接进 `agent-handler.cpp`，让 `/v1/agent/chat` 路由真正调用模型推理（替换掉现在"回显"的假代码）。
+Day 3：把 grammar 接进 `agent-handler.cpp`，让 `/v1/agent/chat` 路由真正调用模型推理（替换掉现在"回显"的假代码）。
 
 ---
 
-## Day 5 · 把 grammar 接进 agent-handler（2026-08-23）
+## Day 3 · 把 grammar 接进 agent-handler
 
 ### 今日目标
 
@@ -162,12 +154,10 @@ Day 5：把 grammar 接进 `agent-handler.cpp`，让 `/v1/agent/chat` 路由真�
 
 ### 今日核心收获
 
-1. **掌握了"复用而非重写"的工程思想**：我没有从零写推理，而是复用了 llama.cpp 现成的 `post_chat_completions` handler。别人验证过的能力直接拿来用，我只专注在 Agent 特有的 prompt 和 grammar 逻辑上。
-2. **C++ 端全部完成**：路由（Day 3）+ grammar（Day 4）+ 真实推理（Day 5），项目最难的 C++ 部分到此收官。
+1. **掌握了"复用而非重写"的工程思想**：我没有从零写推理，而是复用了 llama.cpp 现成的 `post_chat_completions` handler。专注在 Agent 特有的 prompt 和 grammar 逻辑上。
 
----
 
-## Day 6/7 · Python Agent 循环引擎（2026-08-24）
+## Day 4/5 · Python Agent 循环引擎
 
 ### 今日目标
 
@@ -211,7 +201,7 @@ Day 5：把 grammar 接进 `agent-handler.cpp`，让 `/v1/agent/chat` 路由真�
 
 ---
 
-## Day 8/9 · 本地 RAG 检索模块（2026-08-25）
+## Day 6/7/8 · 本地 RAG 检索模块
 
 ### 今日目标
 
@@ -292,13 +282,9 @@ llama-server.exe -m <模型> --port 8080 --embeddings --pooling mean
 3. **理解了 embedding 和 pooling 两个核心概念**：这是 RAG 检索的基础原理。
 4. **做了两个工程优化**：缩小文档集（解决性能问题）+ 向量库缓存（解决重复构建问题）。
 
-### 下一步
-
-Day 10：测试对比数据（有 RAG vs 无 RAG）→ README + 架构图 → 推 GitHub。
-
 ---
 
-## Day 10/11 · 医疗健康垂直化 + 模型能力边界（2026-08-29）
+## Day 9/10/11 · 医疗健康垂直化 + 模型能力边界
 
 ### 今日目标
 
@@ -354,11 +340,11 @@ Day 10：测试对比数据（有 RAG vs 无 RAG）→ README + 架构图 → �
 
 ---
 
-## Day 11 补 · ReAct 架构的局限性（2026-08-29，换 Qwen2.5-7B 后验证）
+## Day 12 补 · ReAct 架构的局限性（换 Qwen2.5-7B 后验证）
 
 ### 背景
 
-换用 Qwen2.5-7B-Instruct 后，Day 10/11 记录的"2B 模型能力"问题（单位换算、忠实性、工具路由）基本消失。但在新测试中又暴露了两个**即使换了 7B 依然出现**的问题。这说明它们不再是"模型不够聪明"，而是 **ReAct 架构本身的固有局限**。
+换用 Qwen2.5-7B-Instruct 后，Day 9/10/11 记录的"2B 模型能力"问题（单位换算、忠实性、工具路由）基本消失。但在新测试中又暴露了两个**即使换了 7B 依然出现**的问题。这说明它们不再是"模型不够聪明"，而是 **ReAct 架构本身的固有局限**。
 
 ### 局限 1：工具调用惰性（Tool-Calling Laziness）
 
@@ -387,13 +373,3 @@ Day 10：测试对比数据（有 RAG vs 无 RAG）→ README + 架构图 → �
 
 完善 README 与架构图（补一版"局限与演进方向"）→ 记录 2B vs 7B 对比数据。
 
----
-
-## 术语速记
-
-| 术语 | 含义 |
-|------|------|
-| `handler` | 处理函数，收到请求后负责干活的函数 |
-| `路由注册` | 告诉服务器"哪个 URL 路径调用哪个处理函数" |
-| `Warning vs Error` | Warning 可忽略，Error 必须修 |
-| `静态库` | 编译后内嵌到可执行文件里的库，不需要单独分发 |
