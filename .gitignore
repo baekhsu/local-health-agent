@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.kb_cache.pkl
+*.pdb
+.vscode/
+.idea/

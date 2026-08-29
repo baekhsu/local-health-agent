@@ -1,0 +1,16 @@
+# Agent 输出格式约束语法
+# 模型只能输出以下两种格式之一：
+# 1. {"type":"final_answer","content":"..."}
+# 2. {"type":"tool_call","tool":"...","input":"..."}
+
+root ::= output
+
+output ::= answer | call
+
+answer ::= "{" space "\"type\"" space ":" space "\"final_answer\"" space "," space "\"content\"" space ":" space string space "}" space
+
+call ::= "{" space "\"type\"" space ":" space "\"tool_call\"" space "," space "\"tool\"" space ":" space string space "," space "\"input\"" space ":" space string space "}" space
+
+string ::= "\"" ([^"\\\x7F\x00-\x1F] | "\\" (["\\bfnrt] | "u" [0-9a-fA-F]{4}))* "\"" space
+
+space ::= | " " | "\n" [ \t]{0,20}
